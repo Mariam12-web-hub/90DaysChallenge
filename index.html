@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>90-Day Challenge Tracker Pro</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stats-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .progress-ring {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke: #e6e6e6;
+            stroke-width: 8;
+        }
+
+        .progress-ring .progress {
+            fill: none;
+            stroke: #667eea;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.3s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .controls {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .controls h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #667eea;
+            border: 1px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .month-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .month-title {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day-card {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .day-card:hover {
+            transform: scale(1.05);
+            background: #e9ecef;
+        }
+
+        .day-card.completed {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .day-card.completed:hover {
+            background: #218838;
+        }
+
+        .day-number {
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .day-date {
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        .streak-info {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .streak-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .streak-label {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .motivation-quote {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+
+        .notes-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .notes-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .days-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .days-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .control-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calendar-check"></i> 90-Day Challenge Tracker Pro</h1>
+            <p>Transform your habits, one day at a time</p>
+        </div>
+
+        <div class="motivation-quote" id="motivationQuote">
+            "Success is the sum of small efforts repeated day in and day out."
+        </div>
+
+        <div class="dashboard">
+            <div class="stats-card">
+                <h3><i class="fas fa-chart-line"></i> Progress</h3>
+                <div class="progress-ring">
+                    <svg width="120" height="120">
+                        <circle cx="60" cy="60" r="50" />
+                        <circle class="progress" cx="60" cy="60" r="50" 
+                                stroke-dasharray="314" stroke-dashoffset="314" />
+                    </svg>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+                <div id="progressDetails">0 of 90 days completed</div>
+            </div>
+
+            <div class="controls">
+                <h3><i class="fas fa-cog"></i> Controls</h3>
+                <div class="control-group">
+                    <button class="btn btn-primary" onclick="markTodayComplete()">
+                        <i class="fas fa-check"></i> Mark Today Complete
+                    </button>
+                    <button class="btn btn-secondary" onclick="toggleDarkMode()">
+                        <i class="fas fa-moon"></i> Dark Mode
+                    </button>
+                </div>
+                <div class="control-group">
+                    <button class="btn btn-secondary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                    <button class="btn btn-secondary" onclick="importData()">
+                        <i class="fas fa-upload"></i> Import Data
+                    </button>
+                    <button class="btn btn-danger" onclick="resetAll()">
+                        <i class="fas fa-trash"></i> Reset All
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="streak-info">
+            <div class="streak-number" id="streakNumber">0</div>
+            <div class="streak-label">Day Streak</div>
+        </div>
+
+        <div class="challenge-grid" id="challengeGrid">
+            <!-- Months will be dynamically generated -->
+        </div>
+
+        <div class="notes-section">
+            <h3><i class="fas fa-sticky-note"></i> Personal Notes</h3>
+            <textarea class="notes-textarea" id="notesTextarea" 
+                      placeholder="Write your thoughts, achievements, or goals here..."></textarea>
+        </div>
+    </div>
+
+    <script>
+        class ChallengeTracker {
+            constructor() {
+                this.days = 90;
+                this.completedDays = new Set();
+                this.notes = '';
+                this.startDate = this.getStartDate();
+                this.init();
+            }
+
+            getStartDate() {
+                const saved = localStorage.getItem('challengeStartDate');
+                if (saved) {
+                    return new Date(saved);
+                }
+                // Set fixed start date to August 1, 2023 to align with day 1 = Aug 3 display
+                return new Date(2023, 7, 1); // Month is 0-indexed: 7 = August
+            }
+
+            init() {
+                this.generateMonths();
+                this.loadData();
+                this.updateDisplay();
+                this.setupEventListeners();
+            }
+
+            generateMonths() {
+                const grid = document.getElementById('challengeGrid');
+                const months = [
+                    { name: 'Month 1', days: 30 },
+                    { name: 'Month 2', days: 30 },
+                    { name: 'Month 3', days: 30 }
+                ];
+
+                months.forEach((month, monthIndex) => {
+                    const monthSection = document.createElement('div');
+                    monthSection.className = 'month-section';
+                    
+                    const title = document.createElement('div');
+                    title.className = 'month-title';
+                    title.textContent = month.name;
+                    
+                    const daysGrid = document.createElement('div');
+                    daysGrid.className = 'days-grid';
+                    
+                    const startDay = monthIndex * 30 + 1;
+                    const endDay = startDay + 29;
+                    
+                    for (let day = startDay; day <= endDay; day++) {
+                        const dayCard = this.createDayCard(day);
+                        daysGrid.appendChild(dayCard);
+                    }
+                    
+                    monthSection.appendChild(title);
+                    monthSection.appendChild(daysGrid);
+                    grid.appendChild(monthSection);
+                });
+            }
+
+            createDayCard(dayNumber) {
+                const card = document.createElement('div');
+                card.className = 'day-card';
+                card.dataset.day = dayNumber;
+                
+                const dayNum = document.createElement('div');
+                dayNum.className = 'day-number';
+                dayNum.textContent = dayNumber;
+                
+                const dayDate = document.createElement('div');
+                dayDate.className = 'day-date';
+                const date = new Date(this.startDate);
+                date.setDate(date.getDate() + dayNumber - 1);
+                dayDate.textContent = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                
+                card.appendChild(dayNum);
+                card.appendChild(dayDate);
+                
+                card.addEventListener('click', () => this.toggleDay(dayNumber));
+                
+                return card;
+            }
+
+            toggleDay(dayNumber) {
+                const card = document.querySelector(`[data-day="${dayNumber}"]`);
+                
+                if (this.completedDays.has(dayNumber)) {
+                    this.completedDays.delete(dayNumber);
+                    card.classList.remove('completed');
+                } else {
+                    this.completedDays.add(dayNumber);
+                    card.classList.add('completed');
+                }
+                
+                this.saveData();
+                this.updateDisplay();
+            }
+
+            loadData() {
+                const saved = localStorage.getItem('challengeData');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.completedDays = new Set(data.completedDays || []);
+                    this.notes = data.notes || '';
+                    document.getElementById('notesTextarea').value = this.notes;
+                }
+                
+                // Update visual state
+                this.completedDays.forEach(day => {
+                    const card = document.querySelector(`[data-day="${day}"]`);
+                    if (card) card.classList.add('completed');
+                });
+            }
+
+            saveData() {
+                const data = {
+                    completedDays: Array.from(this.completedDays),
+                    notes: document.getElementById('notesTextarea').value,
+                    startDate: this.startDate.toISOString()
+                };
+                localStorage.setItem('challengeData', JSON.stringify(data));
+            }
+
+            updateDisplay() {
+                const completed = this.completedDays.size;
+                const percentage = Math.round((completed / this.days) * 100);
+                
+                document.getElementById('progressText').textContent = `${percentage}%`;
+                document.getElementById('progressDetails').textContent = `${completed} of ${this.days} days completed`;
+                
+                const progressCircle = document.querySelector('.progress');
+                const circumference = 2 * Math.PI * 50;
+                const offset = circumference - (percentage / 100) * circumference;
+                progressCircle.style.strokeDashoffset = offset;
+                
+                document.getElementById('streakNumber').textContent = this.calculateStreak();
+                
+                // Update motivation quote
+                const quotes = [
+                    "Success is the sum of small efforts repeated day in and day out.",
+                    "The secret of getting ahead is getting started.",
+                    "Don't watch the clock; do what it does. Keep going.",
+                    "You don't have to be great to start, but you have to start to be great.",
+                    "The only way to do great work is to love what you do."
+                ];
+                const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+                document.getElementById('motivationQuote').textContent = randomQuote;
+            }
+
+            calculateStreak() {
+                let streak = 0;
+                const sortedDays = Array.from(this.completedDays).sort((a, b) => b - a);
+                
+                for (let i = 0; i < sortedDays.length; i++) {
+                    if (sortedDays[i] === sortedDays[0] - i) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                return streak;
+            }
+
+            markTodayComplete() {
+                const today = new Date();
+                const daysSinceStart = Math.floor((today - this.startDate) / (1000 * 60 * 60 * 24)) + 1;
+                
+                if (daysSinceStart >= 1 && daysSinceStart <= 90) {
+                    if (!this.completedDays.has(daysSinceStart)) {
+                        this.toggleDay(daysSinceStart);
+                    }
+                } else {
+                    alert("Today is outside the challenge range!");
+                }
+            }
+
+            resetAll() {
+                if (confirm("Are you sure you want to reset all progress? This cannot be undone.")) {
+                    this.completedDays.clear();
+                    document.querySelectorAll('.day-card.completed').forEach(card => {
+                        card.classList.remove('completed');
+                    });
+                    this.saveData();
+                    this.updateDisplay();
+                }
+            }
+
+            exportData() {
+                const data = {
+                    completedDays: Array.from(this.completedDays),
+                    notes: document.getElementById('notesTextarea').value,
+                    startDate: this.startDate.toISOString()
+                };
+                
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '90-day-challenge-data.json';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            importData() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            try {
+                                const data = JSON.parse(e.target.result);
+                                this.completedDays = new Set(data.completedDays || []);
+                                document.getElementById('notesTextarea').value = data.notes || '';
+                                
+                                // Update visual state
+                                document.querySelectorAll('.day-card').forEach(card => {
+                                    card.classList.remove('completed');
+                                });
+                                
+                                this.completedDays.forEach(day => {
+                                    const card = document.querySelector(`[data-day="${day}"]`);
+                                    if (card) card.classList.add('completed');
+                                });
+                                
+                                this.saveData();
+                                this.updateDisplay();
+                                alert('Data imported successfully!');
+                            } catch (error) {
+                                alert('Error importing data. Please check the file format.');
+                            }
+                        };
+                        reader.readAsText(file);
+                    }
+                };
+                
+                input.click();
+            }
+
+            setupEventListeners() {
+                document.getElementById('notesTextarea').addEventListener('input', () => {
+                    this.saveData();
+                });
+            }
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Initialize the tracker
+        const tracker = new ChallengeTracker();
+
+        // Global functions for buttons
+        window.markTodayComplete = () => tracker.markTodayComplete();
+        window.resetAll = () => tracker.resetAll();
+        window.exportData = () => tracker.exportData();
+        window.importData = () => tracker.importData();
+        window.toggleDarkMode = toggleDarkMode;
+
+        // Check for dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+
+    <style>
+        .dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .dark-mode .header,
+        .dark-mode .stats-card,
+        .dark-mode .controls,
+        .dark-mode .month-section,
+        .dark-mode .streak-info,
+        .dark-mode .notes-section {
+            background: #2d3748;
+            color: #e2e8f0;
+        }
+
+        .dark-mode .day-card {
+            background: #4a5568;
+            color: #e2e8f0;
+        }
+
+        .dark-mode .day-card.completed {
+            background: #38a169;
+        }
+
+        .dark-mode .btn-secondary {
+            background: #4a5568;
+            color: #e2e8f0;
+            border-color: #667eea;
+        }
+    </style>
+</body>
+</html>
